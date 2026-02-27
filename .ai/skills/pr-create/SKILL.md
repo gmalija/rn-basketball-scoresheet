@@ -11,6 +11,7 @@ Use this workflow when the user asks to create a pull request.
 - `pr-create`: prepare and create a PR from current branch to `develop` by default.
 - `pr-create --base <branch>`: create PR against a specific base branch.
 - `pr-create --merge`: create PR and merge it once mergeable/checks allow it.
+- `pr-create --merge --method <merge|squash|rebase>`: explicit merge strategy.
 
 ## Workflow
 1. Gather context
@@ -45,15 +46,30 @@ Use this workflow when the user asks to create a pull request.
 7. Optional merge (`--merge` or explicit user request)
 - Read PR status with:
   - `gh pr view --json number,url,baseRefName,headRefName,mergeable,mergeStateStatus`.
+- Resolve merge method:
+  - If the user set `--method`, use it.
+  - Otherwise default to `merge` to preserve branch topology in history/graph.
+  - Use `squash` only when explicitly requested.
 - If merge is blocked by required checks/reviews and user asked `--merge`, use:
-  - `gh pr merge --squash --auto --delete-branch`.
+  - `gh pr merge --<method> --auto --delete-branch`.
 - If merge is immediately allowed, use:
-  - `gh pr merge --squash --delete-branch`.
+  - `gh pr merge --<method> --delete-branch`.
 - Verify final state:
   - `gh pr view --json state,mergedAt,mergeCommit`.
 - Report clearly whether it is merged now or auto-merge is armed and pending checks.
 
-8. Report
+8. Post-merge sync (important in worktrees)
+- Run `git fetch origin --prune`.
+- Confirm base tip includes the merge commit:
+  - `git log --oneline -n 1 origin/<base>`.
+- If local `<base>` is checked out in another worktree, explicitly tell the user to update it there:
+  - `git switch <base> && git pull --ff-only`.
+- Explain behavior by method:
+  - `merge`: branch join is visible in graph.
+  - `squash`: PR commits are condensed into one new commit on base (expected to look detached).
+  - `rebase`: linear history without merge commit.
+
+9. Report
 - Share PR URL.
 - Share base/head, commit range, and any residual risks.
 - If merge was requested, include merge outcome and target branch confirmation.
@@ -63,3 +79,4 @@ Use this workflow when the user asks to create a pull request.
 - Do not include unrelated changes.
 - If `gh` auth fails, stop and ask user to run `gh auth login`.
 - Do not merge unless user requested `--merge` or explicitly asked to merge.
+- Do not assume `--delete-branch` removes local branch in multi-worktree setups; verify remote and report local cleanup steps.
