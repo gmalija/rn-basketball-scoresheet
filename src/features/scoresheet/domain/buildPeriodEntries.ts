@@ -84,8 +84,7 @@ function applyActionToPeriod(
   }
 
   if (action.code === 'SWAP_IN') {
-    const mark: EntryMark =
-      period === LAST_PERIOD || isPeriodStartAction ? 'x' : 'o';
+    const mark: EntryMark = period === LAST_PERIOD || isPeriodStartAction ? 'x' : 'o';
 
     applyMark(playerEntries, period, mark);
     activePlayerIds.add(action.playerId);
@@ -133,13 +132,7 @@ export function buildPeriodEntries(matchDetail: MatchDetail): MatchPeriodEntries
     }
 
     for (const action of periodStartActions) {
-      applyActionToPeriod(
-        action,
-        period,
-        true,
-        activePlayerIds,
-        entriesByPlayerId,
-      );
+      applyActionToPeriod(action, period, true, activePlayerIds, entriesByPlayerId);
     }
 
     for (const playerId of activePlayerIds) {
@@ -153,13 +146,7 @@ export function buildPeriodEntries(matchDetail: MatchDetail): MatchPeriodEntries
     }
 
     for (const action of inPeriodActions) {
-      applyActionToPeriod(
-        action,
-        period,
-        false,
-        activePlayerIds,
-        entriesByPlayerId,
-      );
+      applyActionToPeriod(action, period, false, activePlayerIds, entriesByPlayerId);
     }
   }
 

@@ -28,13 +28,7 @@ export function ScreenState({
   onRetry,
 }: ScreenStateProps) {
   if (isLoading) {
-    return (
-      <StateView
-        state="loading"
-        title={loadingTitle}
-        message={loadingMessage}
-      />
-    );
+    return <StateView state="loading" title={loadingTitle} message={loadingMessage} />;
   }
 
   if (error) {
@@ -50,13 +44,7 @@ export function ScreenState({
   }
 
   if (isEmpty) {
-    return (
-      <StateView
-        state="empty"
-        title={emptyTitle}
-        message={emptyMessage}
-      />
-    );
+    return <StateView state="empty" title={emptyTitle} message={emptyMessage} />;
   }
 
   return null;

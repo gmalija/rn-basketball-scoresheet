@@ -71,11 +71,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   fetchMatchDetail: async (matchId, options) => {
     const shouldForce = options?.force ?? false;
-    const {
-      isMatchDetailLoadingById,
-      hasLoadedMatchDetailById,
-      matchDetailById,
-    } = get();
+    const { isMatchDetailLoadingById, hasLoadedMatchDetailById, matchDetailById } = get();
     const isMatchDetailLoading = isMatchDetailLoadingById[matchId] ?? false;
     const hasLoadedMatchDetail = hasLoadedMatchDetailById[matchId] ?? false;
     const cachedMatchDetail = matchDetailById[matchId];
