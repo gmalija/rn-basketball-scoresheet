@@ -1,45 +1,72 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
 import { useAppStore } from '../../../../state/useAppStore';
-import { Card } from '../../../../shared/ui/Card';
-import { Screen } from '../../../../shared/ui/Screen';
 import { colors, spacing, typography } from '../../../../shared/theme';
+import { Screen } from '../../../../shared/ui/Screen';
+import { StateView } from '../../../../shared/ui/StateView';
+import { MatchListItem } from '../components/MatchListItem';
+import { useMatchList } from '../hooks/useMatchList';
 
 type MatchListScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchList'>;
 
-const mockMatches = [
-  { id: 'match-001', name: 'Raptors vs Celtics' },
-  { id: 'match-002', name: 'Lakers vs Heat' },
-  { id: 'match-003', name: 'Bulls vs Knicks' },
-];
-
 export function MatchListScreen({ navigation }: MatchListScreenProps) {
   const setSelectedMatchId = useAppStore((state) => state.setSelectedMatchId);
+  const { matchList, isLoading, isRefreshing, error, retry } = useMatchList();
+
+  const isEmpty = !isLoading && !error && matchList.length === 0;
 
   return (
     <Screen scroll>
       <View style={styles.header}>
         <Text style={styles.title}>Select a match</Text>
-        <Text style={styles.subtitle}>Phase 0 mock list wired to navigation flow.</Text>
+        <Text style={styles.subtitle}>Live list from API with retry and loading states.</Text>
       </View>
 
-      {mockMatches.map((match) => (
-        <Pressable
+      {isLoading ? (
+        <StateView
+          state="loading"
+          title="Loading matches"
+          message="Fetching available games from the server."
+        />
+      ) : null}
+
+      {error && matchList.length === 0 ? (
+        <StateView
+          state="error"
+          title="Could not load matches"
+          message={error}
+          onRetry={retry}
+        />
+      ) : null}
+
+      {isEmpty ? (
+        <StateView
+          state="empty"
+          title="No matches available"
+          message="Try again in a moment."
+        />
+      ) : null}
+
+      {matchList.map((match) => (
+        <MatchListItem
           key={match.id}
           onPress={() => {
             setSelectedMatchId(match.id);
             navigation.navigate('MatchDetail', { matchId: match.id });
           }}
-          style={({ pressed }) => [styles.pressable, pressed ? styles.pressed : null]}
-        >
-          <Card>
-            <Text style={styles.matchName}>{match.name}</Text>
-            <Text style={styles.matchId}>ID: {match.id}</Text>
-          </Card>
-        </Pressable>
+          match={match}
+        />
       ))}
+
+      {isRefreshing ? (
+        <StateView
+          state="loading"
+          title="Refreshing matches"
+          message="Updating list in background."
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -54,20 +81,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...typography.body,
-    color: colors.text.secondary,
-  },
-  pressable: {
-    borderRadius: 14,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  matchName: {
-    ...typography.subtitle,
-    color: colors.text.primary,
-  },
-  matchId: {
-    ...typography.caption,
     color: colors.text.secondary,
   },
 });
