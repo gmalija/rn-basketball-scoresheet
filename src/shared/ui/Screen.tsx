@@ -1,6 +1,7 @@
 import { PropsWithChildren } from 'react';
 import {
   ScrollView,
+  useWindowDimensions,
   StyleProp,
   StyleSheet,
   View,
@@ -14,7 +15,8 @@ type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
-  contentContainerStyle?: StyleProp<ViewStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+  scrollContentStyle?: StyleProp<ViewStyle>;
 }>;
 
 export function Screen({
@@ -22,8 +24,12 @@ export function Screen({
   scroll = false,
   edges = ['left', 'right', 'bottom'],
   style,
-  contentContainerStyle,
+  containerStyle,
+  scrollContentStyle,
 }: ScreenProps) {
+  const { width } = useWindowDimensions();
+  const horizontalPadding = width < 360 ? spacing.sm : spacing.md;
+
   if (scroll) {
     return (
       <SafeAreaView edges={edges} style={[styles.safeArea, style]}>
@@ -34,9 +40,15 @@ export function Screen({
           overScrollMode="never"
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
-          contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingHorizontal: horizontalPadding,
+            },
+            scrollContentStyle,
+          ]}
         >
-          {children}
+          <View style={[styles.innerContainer, containerStyle]}>{children}</View>
         </ScrollView>
       </SafeAreaView>
     );
@@ -44,7 +56,16 @@ export function Screen({
 
   return (
     <SafeAreaView edges={edges} style={[styles.safeArea, style]}>
-      <View style={[styles.content, contentContainerStyle]}>{children}</View>
+      <View
+        style={[
+          styles.content,
+          {
+            paddingHorizontal: horizontalPadding,
+          },
+        ]}
+      >
+        <View style={[styles.innerContainer, containerStyle]}>{children}</View>
+      </View>
     </SafeAreaView>
   );
 }
@@ -60,11 +81,18 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: spacing.md,
+    paddingVertical: spacing.md,
     gap: spacing.md,
   },
   scrollContent: {
-    padding: spacing.md,
+    paddingVertical: spacing.md,
+    gap: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  innerContainer: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
     gap: spacing.md,
   },
 });

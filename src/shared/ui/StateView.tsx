@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface.card,
     borderWidth: 1,
     borderColor: colors.border.default,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: spacing.lg,
     gap: spacing.sm,
   },
@@ -63,13 +63,12 @@ const styles = StyleSheet.create({
   button: {
     marginTop: spacing.xs,
     backgroundColor: colors.brand.primary,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.lg,
   },
   buttonLabel: {
-    ...typography.body,
+    ...typography.bodyStrong,
     color: colors.text.inverse,
-    fontWeight: '600',
   },
 });

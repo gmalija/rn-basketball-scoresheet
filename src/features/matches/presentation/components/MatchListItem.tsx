@@ -1,3 +1,4 @@
+import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Match } from '../../domain/types';
@@ -6,16 +7,21 @@ import { Card } from '../../../../shared/ui/Card';
 
 type MatchListItemProps = {
   match: Match;
-  onPress: () => void;
+  onOpenMatch: (matchId: string) => void;
 };
 
-export function MatchListItem({ match, onPress }: MatchListItemProps) {
+function MatchListItemComponent({ match, onOpenMatch }: MatchListItemProps) {
+  const handlePress = useCallback(() => {
+    onOpenMatch(match.id);
+  }, [match.id, onOpenMatch]);
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={handlePress}
       style={({ pressed }) => [styles.pressable, pressed ? styles.pressed : null]}
     >
       <Card>
+        <Text style={styles.kicker}>Match</Text>
         <View style={styles.row}>
           <Text style={styles.matchName}>{match.name}</Text>
           <Text style={styles.actionLabel}>Open</Text>
@@ -26,12 +32,21 @@ export function MatchListItem({ match, onPress }: MatchListItemProps) {
   );
 }
 
+export const MatchListItem = memo(MatchListItemComponent, (prevProps, nextProps) => {
+  return (
+    prevProps.onOpenMatch === nextProps.onOpenMatch &&
+    prevProps.match.id === nextProps.match.id &&
+    prevProps.match.name === nextProps.match.name
+  );
+});
+
 const styles = StyleSheet.create({
   pressable: {
-    borderRadius: 14,
+    borderRadius: 16,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.92,
+    transform: [{ scale: 0.995 }],
   },
   row: {
     flexDirection: 'row',
@@ -39,14 +54,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  kicker: {
+    ...typography.overline,
+    color: colors.brand.primary,
+  },
   matchName: {
-    ...typography.subtitle,
+    ...typography.bodyStrong,
     color: colors.text.primary,
     flex: 1,
   },
   actionLabel: {
     ...typography.caption,
     color: colors.brand.primary,
+    backgroundColor: colors.brand.primarySoft,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: 999,
+    overflow: 'hidden',
   },
   matchId: {
     ...typography.caption,

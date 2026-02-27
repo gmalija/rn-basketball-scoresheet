@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { memo } from 'react';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { PERIODS } from '../../../scoresheet/domain/constants';
 import { TeamPeriodEntries } from '../../../scoresheet/domain/models';
@@ -9,34 +10,56 @@ type TeamEntriesTableProps = {
   teamEntries: TeamPeriodEntries;
 };
 
-export function TeamEntriesTable({ teamEntries }: TeamEntriesTableProps) {
+function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
+  const { width } = useWindowDimensions();
+  const isSmallScreen = width < 390;
+  const playerColumnWidth = isSmallScreen ? 140 : 172;
+  const periodColumnWidth = isSmallScreen ? 50 : 58;
+  const tableWidth = playerColumnWidth + periodColumnWidth * PERIODS.length;
+
   return (
     <Card>
-      <Text style={styles.teamTitle}>{teamEntries.teamName}</Text>
-      <Text style={styles.teamId}>Team ID: {teamEntries.teamId}</Text>
+      <View style={styles.header}>
+        <Text style={styles.teamTitle}>{teamEntries.teamName}</Text>
+        <Text style={styles.teamId}>Team ID: {teamEntries.teamId}</Text>
+      </View>
 
-      <ScrollView horizontal bounces={false} showsHorizontalScrollIndicator={false}>
-        <View style={styles.table}>
+      <ScrollView
+        horizontal
+        bounces={false}
+        alwaysBounceHorizontal={false}
+        showsHorizontalScrollIndicator={isSmallScreen}
+      >
+        <View style={[styles.table, { minWidth: tableWidth }]}>
           <View style={[styles.row, styles.headerRow, styles.firstRow]}>
-            <View style={[styles.cell, styles.playerCell]}>
+            <View style={[styles.cell, styles.playerCell, { width: playerColumnWidth }]}>
               <Text style={styles.headerLabel}>Player</Text>
             </View>
 
             {PERIODS.map((period) => (
-              <View key={period} style={[styles.cell, styles.periodCell]}>
+              <View
+                key={period}
+                style={[styles.cell, styles.periodCell, { width: periodColumnWidth }]}
+              >
                 <Text style={styles.headerLabel}>P{period}</Text>
               </View>
             ))}
           </View>
 
-          {teamEntries.players.map((playerEntries) => (
-            <View key={playerEntries.playerId} style={styles.row}>
-              <View style={[styles.cell, styles.playerCell]}>
+          {teamEntries.players.map((playerEntries, index) => (
+            <View
+              key={playerEntries.playerId}
+              style={[styles.row, index % 2 === 1 ? styles.altRow : null]}
+            >
+              <View style={[styles.cell, styles.playerCell, { width: playerColumnWidth }]}>
                 <Text style={styles.playerName}>{playerEntries.playerName}</Text>
               </View>
 
               {PERIODS.map((period) => (
-                <View key={period} style={[styles.cell, styles.periodCell]}>
+                <View
+                  key={period}
+                  style={[styles.cell, styles.periodCell, { width: periodColumnWidth }]}
+                >
                   <Text style={styles.mark}>{playerEntries.marks[period] ?? '-'}</Text>
                 </View>
               ))}
@@ -48,9 +71,14 @@ export function TeamEntriesTable({ teamEntries }: TeamEntriesTableProps) {
   );
 }
 
+export const TeamEntriesTable = memo(TeamEntriesTableComponent);
+
 const styles = StyleSheet.create({
+  header: {
+    gap: spacing.xxs,
+  },
   teamTitle: {
-    ...typography.subtitle,
+    ...typography.bodyStrong,
     color: colors.text.primary,
   },
   teamId: {
@@ -70,6 +98,9 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border.default,
     backgroundColor: colors.surface.card,
   },
+  altRow: {
+    backgroundColor: colors.background.app,
+  },
   firstRow: {
     borderTopWidth: 0,
   },
@@ -83,12 +114,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   playerCell: {
-    width: 160,
     borderRightWidth: 1,
     borderRightColor: colors.border.default,
   },
   periodCell: {
-    width: 56,
     alignItems: 'center',
     borderRightWidth: 1,
     borderRightColor: colors.border.default,

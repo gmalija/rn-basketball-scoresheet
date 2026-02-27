@@ -1,75 +1,115 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, StyleSheet, Text } from 'react-native';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
 import { buildPeriodEntries } from '../../../scoresheet/domain/buildPeriodEntries';
 import { Card } from '../../../../shared/ui/Card';
 import { Screen } from '../../../../shared/ui/Screen';
+import { ScreenState } from '../../../../shared/ui/ScreenState';
 import { StateView } from '../../../../shared/ui/StateView';
-import { colors, spacing, typography } from '../../../../shared/theme';
-import { TeamEntriesTable } from '../components/TeamEntriesTable';
+import { colors, typography } from '../../../../shared/theme';
+import { TeamEntriesTabs } from '../components/TeamEntriesTabs';
 import { useMatchDetail } from '../hooks/useMatchDetail';
 
 type MatchDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchDetail'>;
 
-export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
+export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps) {
   const { matchId } = route.params;
   const { matchDetail, isLoading, isRefreshing, error, retry } = useMatchDetail(matchId);
+  const summaryAnimation = useRef(new Animated.Value(0)).current;
+  const tablesAnimation = useRef(new Animated.Value(0)).current;
   const periodEntries = useMemo(
     () => (matchDetail ? buildPeriodEntries(matchDetail) : null),
     [matchDetail],
   );
   const isEmpty = !isLoading && !error && !matchDetail;
+  const summaryTranslateY = summaryAnimation.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, 0],
+  });
+  const tablesTranslateY = tablesAnimation.interpolate({
+    inputRange: [0, 1],
+    outputRange: [16, 0],
+  });
+
+  useEffect(() => {
+    navigation.setOptions({
+      title: matchDetail?.name ?? 'Match detail',
+    });
+  }, [navigation, matchDetail?.name]);
+
+  useEffect(() => {
+    if (!matchDetail) {
+      return;
+    }
+
+    summaryAnimation.setValue(0);
+    tablesAnimation.setValue(0);
+
+    Animated.stagger(90, [
+      Animated.timing(summaryAnimation, {
+        toValue: 1,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(tablesAnimation, {
+        toValue: 1,
+        duration: 260,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [matchDetail, summaryAnimation, tablesAnimation]);
 
   return (
     <Screen scroll>
-      <View style={styles.header}>
-        <Text style={styles.title}>{matchDetail?.name ?? 'Match detail'}</Text>
-        <Text style={styles.subtitle}>Match ID: {matchId}</Text>
-      </View>
-
-      {isLoading ? (
-        <StateView
-          state="loading"
-          title="Loading match detail"
-          message="Fetching teams and players from the server."
-        />
-      ) : null}
-
-      {error && !matchDetail ? (
-        <StateView
-          state="error"
-          title="Could not load match detail"
-          message={error}
-          onRetry={retry}
-        />
-      ) : null}
-
-      {isEmpty ? (
-        <StateView
-          state="empty"
-          title="Match detail unavailable"
-          message="No detail data was returned for this match."
-        />
-      ) : null}
+      <ScreenState
+        isLoading={isLoading}
+        error={!matchDetail ? error : null}
+        isEmpty={isEmpty}
+        loadingTitle="Loading match detail"
+        loadingMessage="Fetching teams and players from the server."
+        errorTitle="Could not load match detail"
+        emptyTitle="Match detail unavailable"
+        emptyMessage="No detail data was returned for this match."
+        onRetry={retry}
+      />
 
       {matchDetail ? (
         <>
-          <Card>
-            <Text style={styles.label}>Match summary</Text>
-            <Text style={styles.value}>
-              {matchDetail.homeTeam.name} vs {matchDetail.awayTeam.name}
-            </Text>
-            <Text style={styles.meta}>{matchDetail.actions.length} tracked actions</Text>
-            <Text style={styles.meta}>Legend: x = initial entry, o = substitution.</Text>
-          </Card>
+          <Animated.View
+            style={[
+              styles.animatedSection,
+              {
+                opacity: summaryAnimation,
+                transform: [{ translateY: summaryTranslateY }],
+              },
+            ]}
+          >
+            <Card style={styles.summaryCard}>
+              <Text style={styles.label}>Match summary</Text>
+              <Text style={styles.value}>
+                {matchDetail.homeTeam.name} vs {matchDetail.awayTeam.name}
+              </Text>
+              <Text style={styles.meta}>{matchDetail.actions.length} tracked actions</Text>
+              <Text style={styles.meta}>Legend: x = initial entry, o = substitution.</Text>
+            </Card>
+          </Animated.View>
 
           {periodEntries ? (
-            <>
-              <TeamEntriesTable teamEntries={periodEntries.homeTeamEntries} />
-              <TeamEntriesTable teamEntries={periodEntries.awayTeamEntries} />
-            </>
+            <Animated.View
+              style={[
+                styles.animatedSection,
+                {
+                  opacity: tablesAnimation,
+                  transform: [{ translateY: tablesTranslateY }],
+                },
+              ]}
+            >
+              <TeamEntriesTabs periodEntries={periodEntries} />
+            </Animated.View>
           ) : null}
         </>
       ) : null}
@@ -95,24 +135,20 @@ export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    gap: spacing.xs,
+  animatedSection: {
+    width: '100%',
   },
-  title: {
-    ...typography.title,
-    color: colors.text.primary,
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.text.secondary,
+  summaryCard: {
+    backgroundColor: colors.brand.primarySoft,
+    borderColor: colors.border.strong,
   },
   meta: {
     ...typography.caption,
     color: colors.text.secondary,
   },
   label: {
-    ...typography.caption,
-    color: colors.text.secondary,
+    ...typography.overline,
+    color: colors.brand.primary,
   },
   value: {
     ...typography.subtitle,
