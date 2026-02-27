@@ -20,9 +20,10 @@ export function RootNavigator() {
           backgroundColor: colors.surface.card,
         },
         headerTitleStyle: {
-          ...typography.subtitle,
+          ...typography.bodyStrong,
           color: colors.text.primary,
         },
+        headerTintColor: colors.brand.primary,
         headerShadowVisible: false,
         contentStyle: {
           backgroundColor: colors.background.app,
@@ -32,7 +33,7 @@ export function RootNavigator() {
       <Stack.Screen
         name="MatchList"
         component={MatchListScreen}
-        options={{ title: 'Matches' }}
+        options={{ title: 'NBN23 Scoresheet' }}
       />
       <Stack.Screen
         name="MatchDetail"

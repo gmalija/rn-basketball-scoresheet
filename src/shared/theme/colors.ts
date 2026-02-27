@@ -1,26 +1,28 @@
 export const colors = {
   brand: {
-    primary: '#0A4BA0',
-    accent: '#E89E00',
+    primary: '#124C9B',
+    primarySoft: '#E9F1FC',
+    accent: '#D78600',
   },
   background: {
-    app: '#F2F5F9',
+    app: '#EEF3F9',
     screen: '#FFFFFF',
   },
   surface: {
     card: '#FFFFFF',
-    subtle: '#EAF0F8',
+    subtle: '#E6EDF6',
   },
   text: {
-    primary: '#0F172A',
-    secondary: '#475569',
+    primary: '#102240',
+    secondary: '#4B5F81',
     inverse: '#FFFFFF',
   },
   border: {
-    default: '#D6DEE8',
+    default: '#D2DDEB',
+    strong: '#B9C8DB',
   },
   feedback: {
-    error: '#B42318',
+    error: '#B3261E',
     success: '#0F766E',
   },
 } as const;
