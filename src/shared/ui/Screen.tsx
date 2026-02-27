@@ -6,12 +6,13 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '../theme';
 
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
+  edges?: Edge[];
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
 }>;
@@ -19,13 +20,20 @@ type ScreenProps = PropsWithChildren<{
 export function Screen({
   children,
   scroll = false,
+  edges = ['left', 'right', 'bottom'],
   style,
   contentContainerStyle,
 }: ScreenProps) {
   if (scroll) {
     return (
-      <SafeAreaView style={[styles.safeArea, style]}>
+      <SafeAreaView edges={edges} style={[styles.safeArea, style]}>
         <ScrollView
+          style={styles.scrollView}
+          bounces={false}
+          alwaysBounceVertical={false}
+          overScrollMode="never"
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
           contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
         >
           {children}
@@ -35,7 +43,7 @@ export function Screen({
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, style]}>
+    <SafeAreaView edges={edges} style={[styles.safeArea, style]}>
       <View style={[styles.content, contentContainerStyle]}>{children}</View>
     </SafeAreaView>
   );
@@ -43,6 +51,10 @@ export function Screen({
 
 const styles = StyleSheet.create({
   safeArea: {
+    flex: 1,
+    backgroundColor: colors.background.app,
+  },
+  scrollView: {
     flex: 1,
     backgroundColor: colors.background.app,
   },
