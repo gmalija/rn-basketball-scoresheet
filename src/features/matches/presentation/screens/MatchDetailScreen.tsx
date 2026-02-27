@@ -1,19 +1,20 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text } from 'react-native';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
 import { buildPeriodEntries } from '../../../scoresheet/domain/buildPeriodEntries';
 import { Card } from '../../../../shared/ui/Card';
 import { Screen } from '../../../../shared/ui/Screen';
+import { ScreenState } from '../../../../shared/ui/ScreenState';
 import { StateView } from '../../../../shared/ui/StateView';
-import { colors, spacing, typography } from '../../../../shared/theme';
+import { colors, typography } from '../../../../shared/theme';
 import { TeamEntriesTabs } from '../components/TeamEntriesTabs';
 import { useMatchDetail } from '../hooks/useMatchDetail';
 
 type MatchDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchDetail'>;
 
-export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
+export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps) {
   const { matchId } = route.params;
   const { matchDetail, isLoading, isRefreshing, error, retry } = useMatchDetail(matchId);
   const summaryAnimation = useRef(new Animated.Value(0)).current;
@@ -31,6 +32,12 @@ export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
     inputRange: [0, 1],
     outputRange: [16, 0],
   });
+
+  useEffect(() => {
+    navigation.setOptions({
+      title: matchDetail?.name ?? 'Match detail',
+    });
+  }, [navigation, matchDetail?.name]);
 
   useEffect(() => {
     if (!matchDetail) {
@@ -58,34 +65,17 @@ export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
 
   return (
     <Screen scroll>
-      <View style={styles.header}>
-        <Text style={styles.title}>{matchDetail?.name ?? 'Match detail'}</Text>
-      </View>
-
-      {isLoading ? (
-        <StateView
-          state="loading"
-          title="Loading match detail"
-          message="Fetching teams and players from the server."
-        />
-      ) : null}
-
-      {error && !matchDetail ? (
-        <StateView
-          state="error"
-          title="Could not load match detail"
-          message={error}
-          onRetry={retry}
-        />
-      ) : null}
-
-      {isEmpty ? (
-        <StateView
-          state="empty"
-          title="Match detail unavailable"
-          message="No detail data was returned for this match."
-        />
-      ) : null}
+      <ScreenState
+        isLoading={isLoading}
+        error={!matchDetail ? error : null}
+        isEmpty={isEmpty}
+        loadingTitle="Loading match detail"
+        loadingMessage="Fetching teams and players from the server."
+        errorTitle="Could not load match detail"
+        emptyTitle="Match detail unavailable"
+        emptyMessage="No detail data was returned for this match."
+        onRetry={retry}
+      />
 
       {matchDetail ? (
         <>
@@ -145,13 +135,6 @@ export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    gap: spacing.xxs,
-  },
-  title: {
-    ...typography.title,
-    color: colors.text.primary,
-  },
   animatedSection: {
     width: '100%',
   },
