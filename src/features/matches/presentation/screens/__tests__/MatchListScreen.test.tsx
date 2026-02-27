@@ -93,4 +93,24 @@ describe('MatchListScreen', () => {
     fireEvent.press(screen.getByText('stateView.retry'));
     expect(retry).toHaveBeenCalledTimes(1);
   });
+
+  it('renders empty state when there are no matches', () => {
+    mockedUseMatchList.mockReturnValue({
+      matchList: [],
+      isLoading: false,
+      isRefreshing: false,
+      error: null,
+      retry: jest.fn(),
+    });
+    mockedUseAppStore.mockImplementation((selector) =>
+      selector({
+        setSelectedMatchId: jest.fn(),
+      }),
+    );
+
+    renderScreen();
+
+    expect(screen.getByText('matchList.emptyTitle')).toBeTruthy();
+    expect(screen.getByText('matchList.emptyMessage')).toBeTruthy();
+  });
 });

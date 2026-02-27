@@ -270,4 +270,53 @@ describe('buildPeriodEntries', () => {
       4: null,
     });
   });
+
+  it('ignores actions for players that are not in match rosters', () => {
+    const matchDetail = createMatchDetailFixture({
+      actions: [
+        createActionFixture({
+          id: 'k1',
+          playerId: 'unknown-player',
+          code: 'SWAP_IN',
+          period: 1,
+          time: 0,
+        }),
+      ],
+    });
+
+    expect(() => buildPeriodEntries(matchDetail)).not.toThrow();
+
+    const result = buildPeriodEntries(matchDetail);
+    const starterMarks = getPlayerMarks(result, 'home', HOME_PLAYER_IDS.starter);
+    const awayStarterMarks = getPlayerMarks(result, 'away', AWAY_PLAYER_IDS.starter);
+
+    expect(starterMarks[1]).toBeNull();
+    expect(awayStarterMarks[1]).toBeNull();
+  });
+
+  it('processes same timestamp ties deterministically using SWAP_OUT before SWAP_IN', () => {
+    const matchDetail = createMatchDetailFixture({
+      actions: [
+        createActionFixture({
+          id: 'l2',
+          playerId: HOME_PLAYER_IDS.starter,
+          code: 'SWAP_IN',
+          period: 1,
+          time: 120_000,
+        }),
+        createActionFixture({
+          id: 'l1',
+          playerId: HOME_PLAYER_IDS.starter,
+          code: 'SWAP_OUT',
+          period: 1,
+          time: 120_000,
+        }),
+      ],
+    });
+
+    const result = buildPeriodEntries(matchDetail);
+    const starterMarks = getPlayerMarks(result, 'home', HOME_PLAYER_IDS.starter);
+
+    expect(starterMarks[1]).toBe('x');
+  });
 });

@@ -107,4 +107,59 @@ describe('MatchDetailScreen', () => {
     fireEvent.press(screen.getByText('stateView.retry'));
     expect(retry).toHaveBeenCalledTimes(1);
   });
+
+  it('renders empty state when match detail is unavailable', () => {
+    mockedUseMatchDetail.mockReturnValue({
+      matchDetail: undefined,
+      isLoading: false,
+      isRefreshing: false,
+      error: null,
+      retry: jest.fn(),
+    });
+
+    renderScreen();
+
+    expect(screen.getByText('matchDetail.emptyTitle')).toBeTruthy();
+    expect(screen.getByText('matchDetail.emptyMessage')).toBeTruthy();
+  });
+
+  it('renders refresh error when cached detail exists and retries', () => {
+    const retry = jest.fn();
+    const matchDetail = createMatchDetailFixture({ id: 'match-1' });
+
+    mockedUseMatchDetail.mockReturnValue({
+      matchDetail,
+      isLoading: false,
+      isRefreshing: false,
+      error: 'Refresh failed',
+      retry,
+    });
+
+    renderScreen();
+
+    expect(screen.getByText('matchDetail.refreshErrorTitle')).toBeTruthy();
+    fireEvent.press(screen.getByText('stateView.retry'));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches table content when away tab is selected', () => {
+    const matchDetail = createMatchDetailFixture({ id: 'match-1' });
+
+    mockedUseMatchDetail.mockReturnValue({
+      matchDetail,
+      isLoading: false,
+      isRefreshing: false,
+      error: null,
+      retry: jest.fn(),
+    });
+
+    renderScreen();
+
+    expect(screen.getByText('Home Starter')).toBeTruthy();
+    expect(screen.queryByText('Away Starter')).toBeNull();
+
+    fireEvent.press(screen.getByText('entries.away'));
+
+    expect(screen.getByText('Away Starter')).toBeTruthy();
+  });
 });
