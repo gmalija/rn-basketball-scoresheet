@@ -1,0 +1,5 @@
+version: 1
+interface:
+  display_name: Git Commit
+  short_description: Commit staged changes with conventional commits and safe branch handling.
+  default_prompt: Create a conventional commit from staged changes.
