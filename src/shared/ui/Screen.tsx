@@ -15,7 +15,8 @@ type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
-  contentContainerStyle?: StyleProp<ViewStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+  scrollContentStyle?: StyleProp<ViewStyle>;
 }>;
 
 export function Screen({
@@ -23,7 +24,8 @@ export function Screen({
   scroll = false,
   edges = ['left', 'right', 'bottom'],
   style,
-  contentContainerStyle,
+  containerStyle,
+  scrollContentStyle,
 }: ScreenProps) {
   const { width } = useWindowDimensions();
   const horizontalPadding = width < 360 ? spacing.sm : spacing.md;
@@ -43,10 +45,10 @@ export function Screen({
             {
               paddingHorizontal: horizontalPadding,
             },
-            contentContainerStyle,
+            scrollContentStyle,
           ]}
         >
-          <View style={styles.innerContainer}>{children}</View>
+          <View style={[styles.innerContainer, containerStyle]}>{children}</View>
         </ScrollView>
       </SafeAreaView>
     );
@@ -60,10 +62,9 @@ export function Screen({
           {
             paddingHorizontal: horizontalPadding,
           },
-          contentContainerStyle,
         ]}
       >
-        <View style={styles.innerContainer}>{children}</View>
+        <View style={[styles.innerContainer, containerStyle]}>{children}</View>
       </View>
     </SafeAreaView>
   );

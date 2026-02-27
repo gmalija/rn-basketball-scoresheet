@@ -1,10 +1,12 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
 import { useAppStore } from '../../../../state/useAppStore';
-import { colors, spacing, typography } from '../../../../shared/theme';
+import { spacing } from '../../../../shared/theme';
 import { Screen } from '../../../../shared/ui/Screen';
+import { ScreenHeader } from '../../../../shared/ui/ScreenHeader';
+import { ScreenState } from '../../../../shared/ui/ScreenState';
 import { StateView } from '../../../../shared/ui/StateView';
 import { MatchListItem } from '../components/MatchListItem';
 import { useMatchList } from '../hooks/useMatchList';
@@ -22,35 +24,19 @@ export function MatchListScreen({ navigation }: MatchListScreenProps) {
 
   return (
     <Screen scroll>
-      <View style={styles.header}>
-        <Text style={styles.title}>Select a match</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
-      </View>
+      <ScreenHeader title="Select a match" subtitle={subtitle} style={styles.header} />
 
-      {isLoading ? (
-        <StateView
-          state="loading"
-          title="Loading matches"
-          message="Fetching available games from the server."
-        />
-      ) : null}
-
-      {error && matchList.length === 0 ? (
-        <StateView
-          state="error"
-          title="Could not load matches"
-          message={error}
-          onRetry={retry}
-        />
-      ) : null}
-
-      {isEmpty ? (
-        <StateView
-          state="empty"
-          title="No matches available"
-          message="Try again in a moment."
-        />
-      ) : null}
+      <ScreenState
+        isLoading={isLoading}
+        error={error && matchList.length === 0 ? error : null}
+        isEmpty={isEmpty}
+        loadingTitle="Loading matches"
+        loadingMessage="Fetching available games from the server."
+        errorTitle="Could not load matches"
+        emptyTitle="No matches available"
+        emptyMessage="Try again in a moment."
+        onRetry={retry}
+      />
 
       {matchList.map((match) => (
         <MatchListItem
@@ -76,15 +62,6 @@ export function MatchListScreen({ navigation }: MatchListScreenProps) {
 
 const styles = StyleSheet.create({
   header: {
-    gap: spacing.xxs,
     marginBottom: spacing.xs,
-  },
-  title: {
-    ...typography.title,
-    color: colors.text.primary,
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.text.secondary,
   },
 });
