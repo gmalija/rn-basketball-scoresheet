@@ -1,12 +1,14 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
+import { buildPeriodEntries } from '../../../scoresheet/domain/buildPeriodEntries';
 import { Card } from '../../../../shared/ui/Card';
 import { Screen } from '../../../../shared/ui/Screen';
 import { StateView } from '../../../../shared/ui/StateView';
 import { colors, spacing, typography } from '../../../../shared/theme';
-import { Team } from '../../domain/types';
+import { TeamEntriesTable } from '../components/TeamEntriesTable';
 import { useMatchDetail } from '../hooks/useMatchDetail';
 
 type MatchDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchDetail'>;
@@ -14,6 +16,10 @@ type MatchDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchD
 export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
   const { matchId } = route.params;
   const { matchDetail, isLoading, isRefreshing, error, retry } = useMatchDetail(matchId);
+  const periodEntries = useMemo(
+    () => (matchDetail ? buildPeriodEntries(matchDetail) : null),
+    [matchDetail],
+  );
   const isEmpty = !isLoading && !error && !matchDetail;
 
   return (
@@ -56,10 +62,15 @@ export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
               {matchDetail.homeTeam.name} vs {matchDetail.awayTeam.name}
             </Text>
             <Text style={styles.meta}>{matchDetail.actions.length} tracked actions</Text>
+            <Text style={styles.meta}>Legend: x = initial entry, o = substitution.</Text>
           </Card>
 
-          <TeamRosterCard team={matchDetail.homeTeam} />
-          <TeamRosterCard team={matchDetail.awayTeam} />
+          {periodEntries ? (
+            <>
+              <TeamEntriesTable teamEntries={periodEntries.homeTeamEntries} />
+              <TeamEntriesTable teamEntries={periodEntries.awayTeamEntries} />
+            </>
+          ) : null}
         </>
       ) : null}
 
@@ -80,28 +91,6 @@ export function MatchDetailScreen({ route }: MatchDetailScreenProps) {
         />
       ) : null}
     </Screen>
-  );
-}
-
-function TeamRosterCard({ team }: { team: Team }) {
-  return (
-    <Card>
-      <Text style={styles.teamTitle}>{team.name}</Text>
-      <Text style={styles.teamId}>Team ID: {team.id}</Text>
-
-      {team.players.length === 0 ? (
-        <Text style={styles.emptyPlayers}>No players available for this team.</Text>
-      ) : (
-        <View style={styles.playersList}>
-          {team.players.map((player) => (
-            <View key={player.id} style={styles.playerRow}>
-              <Text style={styles.playerName}>{player.name}</Text>
-              <Text style={styles.playerId}>{player.id}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </Card>
   );
 }
 
@@ -128,42 +117,5 @@ const styles = StyleSheet.create({
   value: {
     ...typography.subtitle,
     color: colors.text.primary,
-  },
-  teamTitle: {
-    ...typography.subtitle,
-    color: colors.text.primary,
-  },
-  teamId: {
-    ...typography.caption,
-    color: colors.text.secondary,
-  },
-  playersList: {
-    marginTop: spacing.xs,
-    gap: spacing.xs,
-  },
-  playerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-    borderRadius: 10,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.sm,
-  },
-  playerName: {
-    ...typography.body,
-    color: colors.text.primary,
-    flex: 1,
-  },
-  playerId: {
-    ...typography.caption,
-    color: colors.text.secondary,
-  },
-  emptyPlayers: {
-    ...typography.body,
-    color: colors.text.secondary,
-    marginTop: spacing.xs,
   },
 });
