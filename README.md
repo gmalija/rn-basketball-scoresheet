@@ -128,3 +128,43 @@ The challenge must be delivered as a PR to the `main` branch in this repository.
 - **Initial entry**: Player that starts playing at the start of the period.
 - **SWAP_IN**: The player enters the court, to play the game.
 - **SWAP_OUT**: The player leaves the court, by a substitution of another player.
+
+---
+
+## Candidate Implementation Notes (2026-02-27)
+
+### What was implemented
+
+- Match list and match detail flows with real API integration.
+- Scoresheet period entries rendering per team.
+- Domain algorithm for `x/o` marks with edge-case handling.
+- Basic i18n (`en`/`es`) with persisted language preference.
+- Error, loading, empty and refresh states in primary screens.
+
+### Architecture used
+
+- `domain`: pure business rules (`buildPeriodEntries`).
+- `data`: API client + repository contract.
+- `presentation`: screens, UI components and feature hooks.
+- `state`: Zustand store with cache per `matchId`.
+
+### Test strategy and quality gates
+
+- Tooling: `jest`, `jest-expo`, `@testing-library/react-native`.
+- Test suites:
+  - `npm run test:unit`
+  - `npm run test:integration`
+  - `npm run test:full`
+- Coverage gates configured in `jest.config.js` (global + critical modules).
+- Latest coverage (`npm test -- --coverage --runInBand`):
+  - Statements: `91.66%`
+  - Branches: `81.01%`
+  - Functions: `90.58%`
+  - Lines: `91.53%`
+
+### CI
+
+Current CI workflow runs:
+1. `npm run check`
+2. `npm run test:unit -- --coverage`
+3. `npm run test:integration`
