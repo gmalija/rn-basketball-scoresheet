@@ -16,12 +16,15 @@ export function MatchListScreen({ navigation }: MatchListScreenProps) {
   const { matchList, isLoading, isRefreshing, error, retry } = useMatchList();
 
   const isEmpty = !isLoading && !error && matchList.length === 0;
+  const subtitle = isLoading
+    ? 'Loading matches from API.'
+    : `${matchList.length} match${matchList.length === 1 ? '' : 'es'} available`;
 
   return (
     <Screen scroll>
       <View style={styles.header}>
         <Text style={styles.title}>Select a match</Text>
-        <Text style={styles.subtitle}>Live list from API with retry and loading states.</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
 
       {isLoading ? (
@@ -73,7 +76,8 @@ export function MatchListScreen({ navigation }: MatchListScreenProps) {
 
 const styles = StyleSheet.create({
   header: {
-    gap: spacing.xs,
+    gap: spacing.xxs,
+    marginBottom: spacing.xs,
   },
   title: {
     ...typography.title,

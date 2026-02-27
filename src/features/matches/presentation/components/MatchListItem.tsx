@@ -16,6 +16,7 @@ export function MatchListItem({ match, onPress }: MatchListItemProps) {
       style={({ pressed }) => [styles.pressable, pressed ? styles.pressed : null]}
     >
       <Card>
+        <Text style={styles.kicker}>Match</Text>
         <View style={styles.row}>
           <Text style={styles.matchName}>{match.name}</Text>
           <Text style={styles.actionLabel}>Open</Text>
@@ -28,10 +29,11 @@ export function MatchListItem({ match, onPress }: MatchListItemProps) {
 
 const styles = StyleSheet.create({
   pressable: {
-    borderRadius: 14,
+    borderRadius: 16,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.92,
+    transform: [{ scale: 0.995 }],
   },
   row: {
     flexDirection: 'row',
@@ -39,14 +41,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  kicker: {
+    ...typography.overline,
+    color: colors.brand.primary,
+  },
   matchName: {
-    ...typography.subtitle,
+    ...typography.bodyStrong,
     color: colors.text.primary,
     flex: 1,
   },
   actionLabel: {
     ...typography.caption,
     color: colors.brand.primary,
+    backgroundColor: colors.brand.primarySoft,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: 999,
+    overflow: 'hidden',
   },
   matchId: {
     ...typography.caption,
