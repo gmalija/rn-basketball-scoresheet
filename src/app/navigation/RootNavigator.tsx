@@ -38,7 +38,10 @@ export function RootNavigator() {
       <Stack.Screen
         name="MatchDetail"
         component={MatchDetailScreen}
-        options={{ title: 'Match detail' }}
+        options={{
+          title: 'Match detail',
+          headerBackButtonDisplayMode: 'minimal',
+        }}
       />
     </Stack.Navigator>
   );
