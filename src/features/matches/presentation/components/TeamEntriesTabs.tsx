@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MatchPeriodEntries } from '../../../scoresheet/domain/models';
@@ -11,7 +11,7 @@ type TeamEntriesTabsProps = {
   periodEntries: MatchPeriodEntries;
 };
 
-export function TeamEntriesTabs({ periodEntries }: TeamEntriesTabsProps) {
+function TeamEntriesTabsComponent({ periodEntries }: TeamEntriesTabsProps) {
   const [activeTeamTab, setActiveTeamTab] = useState<TeamTab>('home');
   const selectedTeamEntries =
     activeTeamTab === 'home'
@@ -74,6 +74,8 @@ export function TeamEntriesTabs({ periodEntries }: TeamEntriesTabsProps) {
     </View>
   );
 }
+
+export const TeamEntriesTabs = memo(TeamEntriesTabsComponent);
 
 const styles = StyleSheet.create({
   container: {

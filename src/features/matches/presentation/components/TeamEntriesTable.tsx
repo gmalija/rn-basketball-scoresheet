@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { PERIODS } from '../../../scoresheet/domain/constants';
@@ -9,7 +10,7 @@ type TeamEntriesTableProps = {
   teamEntries: TeamPeriodEntries;
 };
 
-export function TeamEntriesTable({ teamEntries }: TeamEntriesTableProps) {
+function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
   const { width } = useWindowDimensions();
   const isSmallScreen = width < 390;
   const playerColumnWidth = isSmallScreen ? 140 : 172;
@@ -69,6 +70,8 @@ export function TeamEntriesTable({ teamEntries }: TeamEntriesTableProps) {
     </Card>
   );
 }
+
+export const TeamEntriesTable = memo(TeamEntriesTableComponent);
 
 const styles = StyleSheet.create({
   header: {

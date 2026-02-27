@@ -1,3 +1,4 @@
+import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Match } from '../../domain/types';
@@ -6,13 +7,17 @@ import { Card } from '../../../../shared/ui/Card';
 
 type MatchListItemProps = {
   match: Match;
-  onPress: () => void;
+  onOpenMatch: (matchId: string) => void;
 };
 
-export function MatchListItem({ match, onPress }: MatchListItemProps) {
+function MatchListItemComponent({ match, onOpenMatch }: MatchListItemProps) {
+  const handlePress = useCallback(() => {
+    onOpenMatch(match.id);
+  }, [match.id, onOpenMatch]);
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={handlePress}
       style={({ pressed }) => [styles.pressable, pressed ? styles.pressed : null]}
     >
       <Card>
@@ -26,6 +31,14 @@ export function MatchListItem({ match, onPress }: MatchListItemProps) {
     </Pressable>
   );
 }
+
+export const MatchListItem = memo(MatchListItemComponent, (prevProps, nextProps) => {
+  return (
+    prevProps.onOpenMatch === nextProps.onOpenMatch &&
+    prevProps.match.id === nextProps.match.id &&
+    prevProps.match.name === nextProps.match.name
+  );
+});
 
 const styles = StyleSheet.create({
   pressable: {

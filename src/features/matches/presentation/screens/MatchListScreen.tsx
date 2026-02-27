@@ -1,4 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
@@ -16,6 +17,13 @@ type MatchListScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchLis
 export function MatchListScreen({ navigation }: MatchListScreenProps) {
   const setSelectedMatchId = useAppStore((state) => state.setSelectedMatchId);
   const { matchList, isLoading, isRefreshing, error, retry } = useMatchList();
+  const handleOpenMatch = useCallback(
+    (matchId: string) => {
+      setSelectedMatchId(matchId);
+      navigation.navigate('MatchDetail', { matchId });
+    },
+    [navigation, setSelectedMatchId],
+  );
 
   const isEmpty = !isLoading && !error && matchList.length === 0;
   const subtitle = isLoading
@@ -41,10 +49,7 @@ export function MatchListScreen({ navigation }: MatchListScreenProps) {
       {matchList.map((match) => (
         <MatchListItem
           key={match.id}
-          onPress={() => {
-            setSelectedMatchId(match.id);
-            navigation.navigate('MatchDetail', { matchId: match.id });
-          }}
+          onOpenMatch={handleOpenMatch}
           match={match}
         />
       ))}
