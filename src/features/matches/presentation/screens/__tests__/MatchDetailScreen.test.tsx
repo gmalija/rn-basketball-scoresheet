@@ -82,9 +82,7 @@ describe('MatchDetailScreen', () => {
 
     expect(setOptions).toHaveBeenCalledWith({ title: 'Final Game' });
     expect(
-      screen.getByText(
-        `${matchDetail.homeTeam.name} vs ${matchDetail.awayTeam.name}`,
-      ),
+      screen.getByText(`${matchDetail.homeTeam.name} vs ${matchDetail.awayTeam.name}`),
     ).toBeTruthy();
     expect(screen.getAllByText('x').length).toBeGreaterThan(0);
     expect(screen.getAllByText('o').length).toBeGreaterThan(0);

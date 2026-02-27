@@ -19,8 +19,8 @@ type MatchListStoreSlice = {
 const mockedUseAppStore = useAppStore as unknown as jest.Mock;
 
 function mockStore(state: MatchListStoreSlice) {
-  mockedUseAppStore.mockImplementation((selector: (value: MatchListStoreSlice) => unknown) =>
-    selector(state),
+  mockedUseAppStore.mockImplementation(
+    (selector: (value: MatchListStoreSlice) => unknown) => selector(state),
   );
 }
 

@@ -64,7 +64,9 @@ describe('useAppStore', () => {
     });
 
     it('sets error state when list request fails', async () => {
-      mockedMatchesRepository.getMatchList.mockRejectedValueOnce(new Error('List failed'));
+      mockedMatchesRepository.getMatchList.mockRejectedValueOnce(
+        new Error('List failed'),
+      );
 
       await useAppStore.getState().fetchMatchList();
 
@@ -146,9 +148,7 @@ describe('useAppStore', () => {
 
       expect(useAppStore.getState().isMatchDetailLoadingById[matchId]).toBe(false);
       expect(useAppStore.getState().hasLoadedMatchDetailById[matchId]).toBe(true);
-      expect(useAppStore.getState().matchDetailErrorById[matchId]).toBe(
-        'Detail failed',
-      );
+      expect(useAppStore.getState().matchDetailErrorById[matchId]).toBe('Detail failed');
     });
 
     it('skips detail request when cached detail is available and force is false', async () => {

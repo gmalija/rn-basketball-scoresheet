@@ -13,10 +13,10 @@ function getPlayerMarks(
   playerId: string,
 ): PeriodEntryMarks {
   const teamEntries =
-    teamSide === 'home'
-      ? periodEntries.homeTeamEntries
-      : periodEntries.awayTeamEntries;
-  const playerEntries = teamEntries.players.find((player) => player.playerId === playerId);
+    teamSide === 'home' ? periodEntries.homeTeamEntries : periodEntries.awayTeamEntries;
+  const playerEntries = teamEntries.players.find(
+    (player) => player.playerId === playerId,
+  );
 
   if (!playerEntries) {
     throw new Error(`Player not found in test fixture: ${playerId}`);

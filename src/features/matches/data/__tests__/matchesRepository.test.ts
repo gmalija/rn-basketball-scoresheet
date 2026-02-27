@@ -11,8 +11,9 @@ jest.mock('../matchesApi', () => ({
 const mockedFetchMatchListResponse = fetchMatchListResponse as jest.MockedFunction<
   typeof fetchMatchListResponse
 >;
-const mockedFetchMatchDetailResponse =
-  fetchMatchDetailResponse as jest.MockedFunction<typeof fetchMatchDetailResponse>;
+const mockedFetchMatchDetailResponse = fetchMatchDetailResponse as jest.MockedFunction<
+  typeof fetchMatchDetailResponse
+>;
 
 describe('matchesRepository', () => {
   beforeEach(() => {
@@ -58,7 +59,9 @@ describe('matchesRepository', () => {
       const payload = createMatchDetailFixture({ id: 'match-99' });
       mockedFetchMatchDetailResponse.mockResolvedValueOnce(payload);
 
-      await expect(matchesRepository.getMatchDetail('match-99')).resolves.toEqual(payload);
+      await expect(matchesRepository.getMatchDetail('match-99')).resolves.toEqual(
+        payload,
+      );
       expect(mockedFetchMatchDetailResponse).toHaveBeenCalledWith('match-99');
     });
 

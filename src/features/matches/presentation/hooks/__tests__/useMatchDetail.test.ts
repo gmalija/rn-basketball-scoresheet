@@ -9,7 +9,10 @@ jest.mock('../../../../../state/useAppStore', () => ({
 }));
 
 type MatchDetailStoreSlice = {
-  matchDetailById: Record<string, ReturnType<typeof createMatchDetailFixture> | undefined>;
+  matchDetailById: Record<
+    string,
+    ReturnType<typeof createMatchDetailFixture> | undefined
+  >;
   isMatchDetailLoadingById: Record<string, boolean | undefined>;
   hasLoadedMatchDetailById: Record<string, boolean | undefined>;
   matchDetailErrorById: Record<string, string | null | undefined>;
@@ -20,8 +23,8 @@ type MatchDetailStoreSlice = {
 const mockedUseAppStore = useAppStore as unknown as jest.Mock;
 
 function mockStore(state: MatchDetailStoreSlice) {
-  mockedUseAppStore.mockImplementation((selector: (value: MatchDetailStoreSlice) => unknown) =>
-    selector(state),
+  mockedUseAppStore.mockImplementation(
+    (selector: (value: MatchDetailStoreSlice) => unknown) => selector(state),
   );
 }
 

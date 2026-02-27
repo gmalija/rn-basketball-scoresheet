@@ -13,7 +13,9 @@ describe('httpClient.getJson', () => {
       }),
     );
 
-    await expect(getJson<{ id: string; name: string }>('https://example.com')).resolves.toEqual({
+    await expect(
+      getJson<{ id: string; name: string }>('https://example.com'),
+    ).resolves.toEqual({
       id: 'match-1',
       name: 'Match 1',
     });
