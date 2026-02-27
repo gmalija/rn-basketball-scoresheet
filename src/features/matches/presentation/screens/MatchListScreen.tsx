@@ -1,6 +1,7 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
 import { useAppStore } from '../../../../state/useAppStore';
@@ -15,6 +16,7 @@ import { useMatchList } from '../hooks/useMatchList';
 type MatchListScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchList'>;
 
 export function MatchListScreen({ navigation }: MatchListScreenProps) {
+  const { t } = useTranslation();
   const setSelectedMatchId = useAppStore((state) => state.setSelectedMatchId);
   const { matchList, isLoading, isRefreshing, error, retry } = useMatchList();
   const handleOpenMatch = useCallback(
@@ -27,38 +29,38 @@ export function MatchListScreen({ navigation }: MatchListScreenProps) {
 
   const isEmpty = !isLoading && !error && matchList.length === 0;
   const subtitle = isLoading
-    ? 'Loading matches from API.'
-    : `${matchList.length} match${matchList.length === 1 ? '' : 'es'} available`;
+    ? t('matchList.loadingSubtitle')
+    : t('matchList.availableMatches', { count: matchList.length });
 
   return (
     <Screen scroll>
-      <ScreenHeader title="Select a match" subtitle={subtitle} style={styles.header} />
+      <ScreenHeader
+        title={t('matchList.selectTitle')}
+        subtitle={subtitle}
+        style={styles.header}
+      />
 
       <ScreenState
         isLoading={isLoading}
         error={error && matchList.length === 0 ? error : null}
         isEmpty={isEmpty}
-        loadingTitle="Loading matches"
-        loadingMessage="Fetching available games from the server."
-        errorTitle="Could not load matches"
-        emptyTitle="No matches available"
-        emptyMessage="Try again in a moment."
+        loadingTitle={t('matchList.loadingTitle')}
+        loadingMessage={t('matchList.loadingMessage')}
+        errorTitle={t('matchList.errorTitle')}
+        emptyTitle={t('matchList.emptyTitle')}
+        emptyMessage={t('matchList.emptyMessage')}
         onRetry={retry}
       />
 
       {matchList.map((match) => (
-        <MatchListItem
-          key={match.id}
-          onOpenMatch={handleOpenMatch}
-          match={match}
-        />
+        <MatchListItem key={match.id} onOpenMatch={handleOpenMatch} match={match} />
       ))}
 
       {isRefreshing ? (
         <StateView
           state="loading"
-          title="Refreshing matches"
-          message="Updating list in background."
+          title={t('matchList.refreshingTitle')}
+          message={t('matchList.refreshingMessage')}
         />
       ) : null}
     </Screen>

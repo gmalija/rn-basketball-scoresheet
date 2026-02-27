@@ -1,10 +1,5 @@
 import { ApiError } from '../../../shared/api/apiError';
-import {
-  Action,
-  Match,
-  MatchDetail,
-  Team,
-} from '../domain/types';
+import { Action, Match, MatchDetail, Team } from '../domain/types';
 import { fetchMatchDetailResponse, fetchMatchListResponse } from './matchesApi';
 
 export interface MatchesRepository {
@@ -18,17 +13,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isMatch(value: unknown): value is Match {
   return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.name === 'string'
+    isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string'
   );
 }
 
 function isPlayer(value: unknown): value is Team['players'][number] {
   return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.name === 'string'
+    isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string'
   );
 }
 

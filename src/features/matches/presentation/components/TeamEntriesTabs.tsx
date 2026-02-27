@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MatchPeriodEntries } from '../../../scoresheet/domain/models';
 import { colors, spacing, typography } from '../../../../shared/theme';
@@ -12,6 +13,7 @@ type TeamEntriesTabsProps = {
 };
 
 function TeamEntriesTabsComponent({ periodEntries }: TeamEntriesTabsProps) {
+  const { t } = useTranslation();
   const [activeTeamTab, setActiveTeamTab] = useState<TeamTab>('home');
   const selectedTeamEntries =
     activeTeamTab === 'home'
@@ -22,16 +24,16 @@ function TeamEntriesTabsComponent({ periodEntries }: TeamEntriesTabsProps) {
     () => [
       {
         key: 'home' as const,
-        side: 'Home',
+        side: t('entries.home'),
         name: periodEntries.homeTeamEntries.teamName,
       },
       {
         key: 'away' as const,
-        side: 'Away',
+        side: t('entries.away'),
         name: periodEntries.awayTeamEntries.teamName,
       },
     ],
-    [periodEntries.awayTeamEntries.teamName, periodEntries.homeTeamEntries.teamName],
+    [periodEntries.awayTeamEntries.teamName, periodEntries.homeTeamEntries.teamName, t],
   );
 
   useEffect(() => {

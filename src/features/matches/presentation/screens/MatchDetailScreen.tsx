@@ -1,6 +1,7 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { RootStackParamList } from '../../../../app/navigation/RootNavigator';
 import { buildPeriodEntries } from '../../../scoresheet/domain/buildPeriodEntries';
@@ -15,6 +16,7 @@ import { useMatchDetail } from '../hooks/useMatchDetail';
 type MatchDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'MatchDetail'>;
 
 export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps) {
+  const { t } = useTranslation();
   const { matchId } = route.params;
   const { matchDetail, isLoading, isRefreshing, error, retry } = useMatchDetail(matchId);
   const summaryAnimation = useRef(new Animated.Value(0)).current;
@@ -35,9 +37,9 @@ export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps)
 
   useEffect(() => {
     navigation.setOptions({
-      title: matchDetail?.name ?? 'Match detail',
+      title: matchDetail?.name ?? t('navigation.matchDetail'),
     });
-  }, [navigation, matchDetail?.name]);
+  }, [navigation, matchDetail?.name, t]);
 
   useEffect(() => {
     if (!matchDetail) {
@@ -69,11 +71,11 @@ export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps)
         isLoading={isLoading}
         error={!matchDetail ? error : null}
         isEmpty={isEmpty}
-        loadingTitle="Loading match detail"
-        loadingMessage="Fetching teams and players from the server."
-        errorTitle="Could not load match detail"
-        emptyTitle="Match detail unavailable"
-        emptyMessage="No detail data was returned for this match."
+        loadingTitle={t('matchDetail.loadingTitle')}
+        loadingMessage={t('matchDetail.loadingMessage')}
+        errorTitle={t('matchDetail.errorTitle')}
+        emptyTitle={t('matchDetail.emptyTitle')}
+        emptyMessage={t('matchDetail.emptyMessage')}
         onRetry={retry}
       />
 
@@ -89,12 +91,14 @@ export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps)
             ]}
           >
             <Card style={styles.summaryCard}>
-              <Text style={styles.label}>Match summary</Text>
+              <Text style={styles.label}>{t('matchDetail.summaryTitle')}</Text>
               <Text style={styles.value}>
                 {matchDetail.homeTeam.name} vs {matchDetail.awayTeam.name}
               </Text>
-              <Text style={styles.meta}>{matchDetail.actions.length} tracked actions</Text>
-              <Text style={styles.meta}>Legend: x = initial entry, o = substitution.</Text>
+              <Text style={styles.meta}>
+                {t('matchDetail.trackedActions', { count: matchDetail.actions.length })}
+              </Text>
+              <Text style={styles.meta}>{t('matchDetail.legend')}</Text>
             </Card>
           </Animated.View>
 
@@ -117,7 +121,7 @@ export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps)
       {error && matchDetail ? (
         <StateView
           state="error"
-          title="Could not refresh match detail"
+          title={t('matchDetail.refreshErrorTitle')}
           message={error}
           onRetry={retry}
         />
@@ -126,8 +130,8 @@ export function MatchDetailScreen({ navigation, route }: MatchDetailScreenProps)
       {isRefreshing ? (
         <StateView
           state="loading"
-          title="Refreshing match detail"
-          message="Updating latest team information."
+          title={t('matchDetail.refreshingTitle')}
+          message={t('matchDetail.refreshingMessage')}
         />
       ) : null}
     </Screen>
