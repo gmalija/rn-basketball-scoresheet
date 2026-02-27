@@ -1,0 +1,8 @@
+node_modules
+.expo
+.ai
+.context
+docs
+AGENTS.md
+README.md
+package-lock.json
