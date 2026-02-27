@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { colors, spacing, typography } from '../theme';
 
@@ -14,16 +15,18 @@ export function StateView({
   state,
   title,
   message,
-  retryLabel = 'Retry',
+  retryLabel,
   onRetry,
 }: StateViewProps) {
+  const { t } = useTranslation();
   const resolvedTitle =
     title ??
     (state === 'loading'
-      ? 'Loading'
+      ? t('stateView.loading')
       : state === 'error'
-        ? 'Something went wrong'
-        : 'No data available');
+        ? t('stateView.error')
+        : t('stateView.empty'));
+  const resolvedRetryLabel = retryLabel ?? t('stateView.retry');
 
   return (
     <View style={styles.container}>
@@ -32,7 +35,7 @@ export function StateView({
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {state === 'error' && onRetry ? (
         <Pressable style={styles.button} onPress={onRetry}>
-          <Text style={styles.buttonLabel}>{retryLabel}</Text>
+          <Text style={styles.buttonLabel}>{resolvedRetryLabel}</Text>
         </Pressable>
       ) : null}
     </View>

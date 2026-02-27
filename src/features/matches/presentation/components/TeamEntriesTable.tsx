@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { PERIODS } from '../../../scoresheet/domain/constants';
 import { TeamPeriodEntries } from '../../../scoresheet/domain/models';
@@ -11,6 +12,7 @@ type TeamEntriesTableProps = {
 };
 
 function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const isSmallScreen = width < 390;
   const playerColumnWidth = isSmallScreen ? 140 : 172;
@@ -21,7 +23,9 @@ function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
     <Card>
       <View style={styles.header}>
         <Text style={styles.teamTitle}>{teamEntries.teamName}</Text>
-        <Text style={styles.teamId}>Team ID: {teamEntries.teamId}</Text>
+        <Text style={styles.teamId}>
+          {t('entries.teamId', { id: teamEntries.teamId })}
+        </Text>
       </View>
 
       <ScrollView
@@ -33,7 +37,7 @@ function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
         <View style={[styles.table, { minWidth: tableWidth }]}>
           <View style={[styles.row, styles.headerRow, styles.firstRow]}>
             <View style={[styles.cell, styles.playerCell, { width: playerColumnWidth }]}>
-              <Text style={styles.headerLabel}>Player</Text>
+              <Text style={styles.headerLabel}>{t('entries.player')}</Text>
             </View>
 
             {PERIODS.map((period) => (
@@ -41,7 +45,9 @@ function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
                 key={period}
                 style={[styles.cell, styles.periodCell, { width: periodColumnWidth }]}
               >
-                <Text style={styles.headerLabel}>P{period}</Text>
+                <Text style={styles.headerLabel}>
+                  {t('entries.periodLabel', { period })}
+                </Text>
               </View>
             ))}
           </View>
@@ -51,7 +57,9 @@ function TeamEntriesTableComponent({ teamEntries }: TeamEntriesTableProps) {
               key={playerEntries.playerId}
               style={[styles.row, index % 2 === 1 ? styles.altRow : null]}
             >
-              <View style={[styles.cell, styles.playerCell, { width: playerColumnWidth }]}>
+              <View
+                style={[styles.cell, styles.playerCell, { width: playerColumnWidth }]}
+              >
                 <Text style={styles.playerName}>{playerEntries.playerName}</Text>
               </View>
 

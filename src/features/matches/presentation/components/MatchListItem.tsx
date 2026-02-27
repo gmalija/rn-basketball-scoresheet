@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Match } from '../../domain/types';
 import { colors, spacing, typography } from '../../../../shared/theme';
@@ -11,6 +12,7 @@ type MatchListItemProps = {
 };
 
 function MatchListItemComponent({ match, onOpenMatch }: MatchListItemProps) {
+  const { t } = useTranslation();
   const handlePress = useCallback(() => {
     onOpenMatch(match.id);
   }, [match.id, onOpenMatch]);
@@ -21,12 +23,12 @@ function MatchListItemComponent({ match, onOpenMatch }: MatchListItemProps) {
       style={({ pressed }) => [styles.pressable, pressed ? styles.pressed : null]}
     >
       <Card>
-        <Text style={styles.kicker}>Match</Text>
+        <Text style={styles.kicker}>{t('matchList.itemKicker')}</Text>
         <View style={styles.row}>
           <Text style={styles.matchName}>{match.name}</Text>
-          <Text style={styles.actionLabel}>Open</Text>
+          <Text style={styles.actionLabel}>{t('matchList.openAction')}</Text>
         </View>
-        <Text style={styles.matchId}>ID: {match.id}</Text>
+        <Text style={styles.matchId}>{t('matchList.idLabel', { id: match.id })}</Text>
       </Card>
     </Pressable>
   );
