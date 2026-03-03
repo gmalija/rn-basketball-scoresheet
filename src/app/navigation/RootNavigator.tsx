@@ -32,13 +32,15 @@ export function RootNavigator() {
         contentStyle: {
           backgroundColor: colors.background.app,
         },
-        headerRight: () => <LanguageHeaderButton />,
       }}
     >
       <Stack.Screen
         name="MatchList"
         component={MatchListScreen}
-        options={{ title: t('navigation.appTitle') }}
+        options={{
+          title: t('navigation.appTitle'),
+          headerRight: () => <LanguageHeaderButton />
+        }}
       />
       <Stack.Screen
         name="MatchDetail"

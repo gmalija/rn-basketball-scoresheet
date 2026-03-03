@@ -10,10 +10,12 @@ type AppState = {
   isMatchListLoading: boolean;
   hasLoadedMatchList: boolean;
   matchListError: string | null;
+
   matchDetailById: Record<string, MatchDetail | undefined>;
   isMatchDetailLoadingById: Record<string, boolean | undefined>;
   hasLoadedMatchDetailById: Record<string, boolean | undefined>;
   matchDetailErrorById: Record<string, string | null | undefined>;
+
   setSelectedMatchId: (matchId: string | null) => void;
   fetchMatchList: (options?: { force?: boolean }) => Promise<void>;
   fetchMatchDetail: (matchId: string, options?: { force?: boolean }) => Promise<void>;
@@ -27,10 +29,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   isMatchListLoading: false,
   hasLoadedMatchList: false,
   matchListError: null,
+
   matchDetailById: {},
   isMatchDetailLoadingById: {},
   hasLoadedMatchDetailById: {},
   matchDetailErrorById: {},
+  
   setSelectedMatchId: (matchId) => set({ selectedMatchId: matchId }),
   clearMatchListError: () => set({ matchListError: null }),
   clearMatchDetailError: (matchId) =>
